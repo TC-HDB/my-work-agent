@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEST10 | PC 부품 쇼핑몰</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<script>
+// ★ 본인 프로젝트의 공개 키와 주소만 아래 두 줄에 입력하세요.
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* 1. 테마 색상: 여기에서 전체 색상 변경 */
+:root{--brand:#4f46e5;--dark:#312e81;--pale:#eef2ff;--bg:#f6f7fb;--ink:#172033;--muted:#58647a;--line:#e1e5ef;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #818cf8;outline-offset:3px}h1,h2,h3,p{margin:0}img{max-width:100%}
+/* 2. 상단, 소개 영역 */
+.wrap{width:min(1160px,calc(100% - 32px));margin:auto}header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:23px;letter-spacing:-1px}.brand img{width:36px;height:36px}.cart-link{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--dark);background:var(--pale);border-radius:12px;padding:10px 13px}.cart-link img{width:20px}.hero{margin:24px 0 32px;border-radius:24px;padding:30px 24px;overflow:hidden;background:linear-gradient(120deg,#242061,#4f46e5);color:white;display:flex;align-items:center;gap:20px}.hero>div{flex:1}.hero h1{font-size:clamp(29px,5vw,48px);line-height:1.25;letter-spacing:-1.8px;margin:12px 0}.hero p{color:#e0e7ff;font-size:15px}.hero small{color:#c7d2fe;font-weight:700}.hero img{width:32%;max-width:280px;display:none}.hero a{display:inline-block;background:white;color:var(--dark);font-weight:750;padding:10px 18px;border-radius:10px;margin-top:20px}
+/* 3. 상품 카드, 장바구니, 입력 폼 */
+.layout{display:grid;gap:24px;align-items:start}.section-head{margin-bottom:16px}.section-head h2,h2{font-size:23px;letter-spacing:-.6px}.section-head p,.note{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product,.panel{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}.picture{display:grid;place-items:center;aspect-ratio:4/3;background:var(--pale);color:var(--dark);text-align:center;font-weight:800;overflow:hidden;padding:0}.picture img{width:100%;height:100%;object-fit:contain}.picture span{padding:12px}.product-info{padding:12px;display:flex;flex-direction:column;gap:7px;flex:1}.product{display:flex;flex-direction:column}.product h3{font-size:15px;line-height:1.4;overflow-wrap:anywhere}.desc{font-size:12px;color:var(--muted);flex:1;overflow-wrap:anywhere}.price{font-weight:850;font-size:17px;letter-spacing:-.5px}.primary{border:0;border-radius:10px;background:var(--brand);color:white;font-weight:750;padding:10px 12px;min-height:44px;width:100%}.primary:hover:not(:disabled){background:var(--dark)}.panel{padding:19px}.panel h2{margin-bottom:12px}.basket-row{border-bottom:1px solid var(--line);padding:12px 0}.basket-row strong{font-size:15px;overflow-wrap:anywhere}.basket-controls{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}.qty{border:1px solid var(--line);border-radius:8px;background:white;min-width:36px;min-height:36px;color:var(--ink)}.remove{background:none;border:0;color:#b42318;font-size:13px;padding:8px;margin-left:auto}.total{display:flex;justify-content:space-between;gap:10px;font-weight:850;font-size:19px;margin:16px 0 22px}.total span:last-child{color:var(--brand)}form{border-top:1px solid var(--line);padding-top:18px}label{display:block;font-weight:700;font-size:14px;margin:10px 0 5px}input{width:100%;padding:11px 12px;border:1px solid #cbd2e0;border-radius:9px;background:white;color:var(--ink);min-height:46px}form .primary{margin-top:15px}.message{font-size:14px;color:var(--dark);margin-top:12px;overflow-wrap:anywhere}.error{color:#b42318}footer{text-align:center;font-size:13px;color:var(--muted);padding:34px 12px}#products,#basket{scroll-margin-top:88px}
+/* 4. 화면 크기에 맞춰 자동 변경 */
+@media(min-width:600px){.hero{padding:40px}.hero img{display:block}.grid{gap:16px}.product-info{padding:16px}.product h3{font-size:17px}.desc{font-size:14px}.price{font-size:20px}}
+@media(min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 340px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.grid{grid-template-columns:1fr}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#"><img src="img/logo.svg" alt="">TEST10</a>
+  <a class="cart-link" href="#basket"><img src="img/cart.svg" alt="">장바구니 <span id="count">0</span></a>
+</div></header>
+<main class="wrap">
+  <!-- 소개 영역: 문구는 자유롭게 변경 -->
+  <section class="hero"><div><small>PC 부품 전문 · 연습용 쇼핑몰</small>
+    <h1>나만의 PC를<br>완성하는 첫걸음.</h1>
+    <p>프로세서부터 그래픽카드까지, 필요한 부품을 한곳에서.</p>
+    <a href="#products">상품 둘러보기</a></div>
+    <img src="img/hero.svg" alt="" aria-hidden="true">
+  </section>
+  <div class="layout">
+    <section id="products"><div class="section-head"><h2>추천 PC 부품</h2><p id="status" role="status">상품을 불러오는 중입니다.</p></div><div class="grid" id="grid"></div></section>
+    <aside class="panel" id="basket"><h2>장바구니</h2>
+      <div id="cart"></div><div class="total"><span>주문 합계</span><span id="total">0원</span></div>
+      <form id="order"><h2>주문자 정보</h2><p class="note">연습용입니다. 실제 결제나 배송은 진행되지 않습니다. 가상의 정보를 입력하세요.</p>
+        <label for="customer">이름</label><input id="customer" maxlength="50" placeholder="예: 테스트 고객" required>
+        <label for="phone">연락처</label><input id="phone" type="tel" minlength="7" maxlength="30" placeholder="예: 010-0000-0000" required>
+        <button class="primary" id="submit" type="submit" disabled>주문 접수하기</button>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </form>
+    </aside>
+  </div>
+</main>
+<footer>© TEST10 · 실습용 쇼핑몰 · 실제 판매 및 결제 없음</footer>
+<script>
+// 5. 공통 도구 및 상태: HTML 삽입 대신 textContent로 안전하게 표시
+const $ = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString('ko-KR') + '원';
+const storageKey = 'TEST10-cart-v1:' + location.pathname;
+let db, products = [], cart = Object.create(null), ready = false, sending = false;
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function button(text, cls, fn) {
+  const b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b;
+}
+function notify(text, error = false) {
+  $('message').textContent = text; $('message').classList.toggle('error', error);
+}
+// 6. 장바구니 저장: 상품 번호와 수량만 브라우저에 저장
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  for (const [id, q] of Object.entries(saved || {})) {
+    if (Number.isInteger(q) && q >= 1 && q <= 99) cart[id] = q;
+  }
+} catch (_) { /* 저장 데이터가 손상되었으면 빈 장바구니 */ }
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(cart)); }
+  catch (_) { /* 저장이 차단되어도 현재 화면에서는 이용 가능 */ }
+}
+function items() {
+  return products.filter(p => cart[p.id] > 0).map(p => ({
+    product_id:p.id, name:p.name, price:p.price, quantity:cart[p.id]
+  }));
+}
+function sum(list) { return list.reduce((n,p) => n + p.price * p.quantity, 0); }
+function change(id, delta) {
+  if (sending) return;
+  const q = Math.min(99, (cart[id] || 0) + delta);
+  if (q <= 0) delete cart[id]; else cart[id] = q;
+  save(); notify(''); renderCart();
+}
+// 7. 상품 목록: 이미지가 없거나 로드 실패 시 상품명으로 대체
+function renderProducts() {
+  $('grid').replaceChildren();
+  for (const p of products) {
+    const card = el('article', null, 'product');
+    const pic = el('div', null, 'picture');
+    const fallback = () => pic.replaceChildren(el('span', p.name));
+    if (p.image_url.trim()) {
+      const img = el('img'); img.alt = p.name; img.loading = 'lazy';
+      img.onerror = fallback; img.src = p.image_url; pic.append(img);
+    } else fallback();
+    const info = el('div', null, 'product-info');
+    const add = button('담기', 'primary', () => change(p.id, 1));
+    add.disabled = sending;
+    add.setAttribute('aria-label', p.name + ' 장바구니 담기');
+    info.append(el('h3',p.name),el('p',p.description,'desc'),el('p',money(p.price),'price'),add);
+    card.append(pic,info); $('grid').append(card);
+  }
+}
+// 8. 장바구니 화면: DB의 현재 상품 가격으로 합계 계산
+function renderCart() {
+  const list = items(); $('cart').replaceChildren();
+  if (!list.length) $('cart').append(el('p',ready?'장바구니가 비어 있습니다.':'상품 연결 후 장바구니가 표시됩니다.','note'));
+  for (const p of list) {
+    const row = el('div',null,'basket-row'), controls = el('div',null,'basket-controls');
+    const minus = button('−','qty',()=>change(p.product_id,-1));
+    const plus = button('+','qty',()=>change(p.product_id,1));
+    const remove = button('삭제','remove',()=>change(p.product_id,-99));
+    minus.setAttribute('aria-label',p.name+' 수량 줄이기');
+    plus.setAttribute('aria-label',p.name+' 수량 늘리기');
+    minus.disabled = remove.disabled = sending; plus.disabled = sending || p.quantity >= 99;
+    controls.append(minus,el('span',p.quantity),plus,el('span',money(p.price*p.quantity),'note'),remove);
+    row.append(el('strong',p.name),controls); $('cart').append(row);
+  }
+  $('count').textContent = list.reduce((n,p)=>n+p.quantity,0);
+  $('total').textContent = money(sum(list));
+  $('submit').disabled = !ready || !list.length || sending;
+  $('submit').textContent = sending?'접수 중…':'주문 접수하기';
+}
+// 9. Supabase에서 판매 중인 상품만 조회
+async function init() {
+  renderCart();
+  try {
+    // 공개용 키만 허용: Publishable 또는 기존 anon JWT
+    let publicKey = SUPABASE_KEY.startsWith('sb_publishable_');
+    if (!publicKey && SUPABASE_KEY.split('.').length === 3) {
+      try { const payload = SUPABASE_KEY.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); publicKey = JSON.parse(atob(payload)).role === 'anon'; } catch (_) {}
+    }
+    if (SUPABASE_URL.includes('YOUR_PROJECT') || !publicKey) throw Error('설정 필요');
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const {data,error} = await db.from('products').select('id,name,price,description,image_url,is_active').eq('is_active',true).order('id');
+    if (error) throw error;
+    products = data;
+    for (const id of Object.keys(cart)) if (!products.some(p=>p.id===id)) delete cart[id];
+    ready = true; save(); renderProducts(); renderCart();
+    $('status').textContent = products.length ? `판매 중인 상품 ${products.length}개` : '현재 판매 중인 상품이 없습니다.';
+  } catch (error) {
+    console.error(error); $('status').textContent = '상품 연결 실패: 공개 키, 프로젝트 주소, SQL 설정을 확인해 주세요.';
+  }
+}
+// 10. 주문은 추가만 실행: 저장한 주문을 다시 조회하지 않음
+$('order').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if (!ready || sending) return;
+  const list = items(), customer = $('customer').value.trim(), phone = $('phone').value.trim();
+  if (!list.length || !customer || !/^[0-9+()\s-]{7,30}$/.test(phone) || phone.replace(/\D/g,'').length < 7) {
+    notify('상품, 이름, 연락처를 확인해 주세요.',true); return;
+  }
+  const total = sum(list);
+  if (total > 2147483647) { notify('주문 금액이 너무 큽니다.',true); return; }
+  sending = true; renderCart(); renderProducts(); notify('주문을 접수하고 있습니다.');
+  try {
+    const {error} = await db.from('orders').insert({customer_name:customer,phone,items:list,total});
+    if (error) throw error;
+    cart = Object.create(null); save(); $('order').reset();
+    notify('주문이 완료되었습니다. 이용해 주셔서 감사합니다!');
+  } catch (error) {
+    console.error(error); notify('주문을 확인하지 못했습니다. 관리자에게 문의해 주세요.',true);
+  } finally { sending = false; renderProducts(); renderCart(); }
+});
+init();
+</script>
+</body>
+</html>
